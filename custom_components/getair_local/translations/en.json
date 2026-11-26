@@ -59,6 +59,12 @@
       "pressure": {
         "name": "Pressure"
       },
+      "air_quality_index": {
+        "name": "Air quality index"
+      },
+      "air_quality_accuracy": {
+        "name": "Air quality accuracy"
+      },
       "run_hours": {
         "name": "Run time"
       },

@@ -59,6 +59,12 @@
       "pressure": {
         "name": "Tlak"
       },
+      "air_quality_index": {
+        "name": "Indeks kakovosti zraka"
+      },
+      "air_quality_accuracy": {
+        "name": "Natančnost kakovosti zraka"
+      },
       "run_hours": {
         "name": "Čas delovanja"
       },

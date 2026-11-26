@@ -10,13 +10,15 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, UnitOfPressure, UnitOfTemperature, UnitOfTime
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfPressure, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import GetAirConfigEntry
 from .entity import GetAirEntity
 from .flake import (
+    P_AQI,
+    P_AQI_ACCURACY,
     P_FILTER_HOURS,
     P_HUMIDITY,
     P_PRESSURE,
@@ -51,6 +53,15 @@ SYSTEM_SENSORS = (
         key="pressure", device_class=SensorDeviceClass.ATMOSPHERIC_PRESSURE,
         native_unit_of_measurement=UnitOfPressure.HPA, state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=0, value_fn=lambda c, a: c.system(P_PRESSURE),
+    ),
+    GetAirSensorDescription(
+        key="air_quality_index", device_class=SensorDeviceClass.AQI,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0, value_fn=lambda c, a: c.system(P_AQI),
+    ),
+    GetAirSensorDescription(
+        key="air_quality_accuracy", entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False, value_fn=lambda c, a: c.system(P_AQI_ACCURACY),
     ),
 )
 ZONE_SENSORS = (
