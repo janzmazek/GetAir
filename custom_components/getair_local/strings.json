@@ -34,7 +34,18 @@
               "boost_heat_recovery": "Boost with heat recovery",
               "auto": "Auto"
             }
+          },
+          "timed_mode_until": {
+            "name": "Timed mode until"
           }
+        }
+      }
+    },
+    "select": {
+      "schedule": {
+        "name": "Schedule",
+        "state": {
+          "off": "Off"
         }
       }
     },
@@ -53,6 +64,50 @@
       },
       "filter_hours": {
         "name": "Hours since filter change"
+      }
+    }
+  },
+  "services": {
+    "set_timed_mode": {
+      "name": "Set timed mode",
+      "description": "Switches a fan to a timed mode (night, boost, ...) for a given duration instead of the built-in default.",
+      "fields": {
+        "mode": {
+          "name": "Mode",
+          "description": "Which timed mode to activate."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How many minutes the mode should run before the unit falls back to manual mode. Defaults to the same duration the app uses (night: 480 min, boost: 30 min)."
+        }
+      }
+    },
+    "set_schedule": {
+      "name": "Set schedule",
+      "description": "Defines (or replaces) one of the unit's 10 saved weekly schedules, the same ones you can pick from with the Schedule selector.",
+      "fields": {
+        "slot": {
+          "name": "Slot",
+          "description": "Which of the 10 saved schedule slots to write (1-10). This overwrites whatever schedule is currently in that slot."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name shown for this schedule in the official app and in the Schedule selector."
+        },
+        "entries": {
+          "name": "Entries",
+          "description": "List of {day, time, action, speed, direction} objects. day: mon/tue/wed/thu/fri/sat/sun. action: ventilate or automatic. speed: fan stage 0-4 (ventilate) or automatic level (app default 0.5). direction (ventilate only): normal/inverse/heat_recovery."
+        }
+      }
+    }
+  },
+  "selector": {
+    "timed_mode": {
+      "options": {
+        "night": "Night mode",
+        "boost": "Boost",
+        "inverse_boost": "Inverse boost",
+        "boost_heat_recovery": "Boost with heat recovery"
       }
     }
   }

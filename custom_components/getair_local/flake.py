@@ -49,7 +49,16 @@ P_PRESSURE = 8257
 P_TEMPERATURE = 8258
 P_AQI = 8259
 P_AQI_ACCURACY = 8260
+# zone: which saved weekly schedule is active (0 = off/manual, 1..NUM_SCHEDULE_SLOTS = slot index).
+# Confirmed on a real device: writing this alone switches schedules; it does NOT contain the
+# schedule's own program (that lives on the SYSTEM object, see P_SCHEDULE_NAME_BASE below).
 P_TIME_PROFILE = 8272
+# system: schedule slot name (string) and packed weekly program (BIN), slots 1..10 at pid+0..+9.
+# The packed program's byte format is not fully reverse-engineered yet (see scripts/getair_probe.py
+# --watch); only *selecting* an existing schedule is implemented so far.
+P_SCHEDULE_NAME_BASE = 8273
+P_SCHEDULE_DATA_BASE = 8289
+NUM_SCHEDULE_SLOTS = 10
 P_FIRMWARE = 8449
 
 SYSTEM_TYPES = {
@@ -205,6 +214,9 @@ def encode_prop(prop: Prop) -> bytes:
         body = struct.pack("<f", v)
     elif t == 14:
         data = str(v).encode("utf-8")
+        body = struct.pack("<H", len(data)) + data
+    elif t == 12:
+        data = bytes(v)
         body = struct.pack("<H", len(data)) + data
     else:
         raise FlakeError(f"Cannot encode property type {t}")
@@ -502,3 +514,59 @@ def manual_mode(current_mode: int) -> int:
     """Manual mode byte that keeps the current airflow direction."""
     direction = current_mode & 3
     return direction if direction < 3 else 0
+
+
+# ---- weekly schedules ("timeProfile"): confirmed from a real device capture AND from the
+# decompiled official app (FlakeVentilationSystemKt.toActionList/toBinary). A zone's P_TIME_PROFILE
+# (8272) only *selects* one of up to NUM_SCHEDULE_SLOTS saved schedules (0 = none); the schedule
+# itself lives on the SYSTEM object as a name (P_SCHEDULE_NAME_BASE + slot-1, STRING) and a packed
+# program (P_SCHEDULE_DATA_BASE + slot-1, BIN): a flat array of 4-byte entries, no header:
+#   byte 0-1: u16 LE minutes since Monday 00:00 (0..10079)
+#   byte 2:   mode byte - top nibble 0x00 = ventilate (low 2 bits = direction, as in MODE_OPTIONS),
+#             0x30 = automatic (direction ignored)
+#   byte 3:   round(level * 10) - the ventilate fan stage (0..4.0) or the automatic level (app
+#             default observed: 0.5); the exact meaning of "automatic level" beyond that isn't
+#             confirmed on a real device yet.
+SCHEDULE_ACTION_VENTILATE = "ventilate"
+SCHEDULE_ACTION_AUTOMATIC = "automatic"
+SCHEDULE_DIRECTIONS = {"normal": 0, "inverse": 1, "heat_recovery": 2}
+_SCHEDULE_DIRECTION_NAMES = {v: k for k, v in SCHEDULE_DIRECTIONS.items()}
+SCHEDULE_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+class ScheduleEntry(NamedTuple):
+    day: int  # 0 = Monday .. 6 = Sunday
+    hour: int
+    minute: int
+    action: str  # SCHEDULE_ACTION_VENTILATE | SCHEDULE_ACTION_AUTOMATIC
+    direction: str  # one of SCHEDULE_DIRECTIONS; only meaningful for "ventilate"
+    level: float
+
+
+def decode_schedule(raw: bytes) -> list[ScheduleEntry]:
+    entries = []
+    for i in range(0, len(raw) - 3, 4):
+        minutes_total = raw[i] | (raw[i + 1] << 8)
+        mode_byte = raw[i + 2]
+        level = raw[i + 3] / 10.0
+        day, minute_of_day = divmod(minutes_total % (7 * 1440), 1440)
+        hour, minute = divmod(minute_of_day, 60)
+        if (mode_byte & 0xF0) == 0x30:
+            entries.append(ScheduleEntry(day, hour, minute, SCHEDULE_ACTION_AUTOMATIC, "normal", level))
+        else:
+            direction = _SCHEDULE_DIRECTION_NAMES.get(mode_byte & 0x03, "normal")
+            entries.append(ScheduleEntry(day, hour, minute, SCHEDULE_ACTION_VENTILATE, direction, level))
+    return entries
+
+
+def encode_schedule(entries: list[ScheduleEntry]) -> bytes:
+    out = bytearray()
+    for e in entries:
+        minutes_total = (e.day % 7) * 1440 + e.hour * 60 + e.minute
+        out += struct.pack("<H", minutes_total)
+        if e.action == SCHEDULE_ACTION_AUTOMATIC:
+            out.append(0x30)
+        else:
+            out.append(SCHEDULE_DIRECTIONS.get(e.direction, 0))
+        out.append(max(0, min(255, round(e.level * 10))))
+    return bytes(out)

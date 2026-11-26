@@ -1,0 +1,60 @@
+set_timed_mode:
+  target:
+    entity:
+      domain: fan
+      integration: getair_local
+  fields:
+    mode:
+      required: true
+      selector:
+        select:
+          translation_key: timed_mode
+          options:
+            - night
+            - boost
+            - inverse_boost
+            - boost_heat_recovery
+    duration:
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+          mode: box
+
+set_schedule:
+  target:
+    entity:
+      domain: select
+      integration: getair_local
+  fields:
+    slot:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 10
+          mode: box
+    name:
+      required: true
+      selector:
+        text:
+    entries:
+      required: true
+      example: >-
+        - day: mon
+          time: "00:00"
+          action: ventilate
+          speed: 1.0
+          direction: normal
+        - day: mon
+          time: "08:00"
+          action: automatic
+          speed: 0.5
+        - day: mon
+          time: "22:00"
+          action: ventilate
+          speed: 0.0
+      selector:
+        object:

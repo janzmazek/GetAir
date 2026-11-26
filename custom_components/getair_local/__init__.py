@@ -16,7 +16,7 @@ from .flake import DEFAULT_PORT, FlakeClient, FlakeError
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = [Platform.FAN, Platform.SENSOR]
+PLATFORMS = [Platform.FAN, Platform.SENSOR, Platform.SELECT]
 
 type GetAirConfigEntry = ConfigEntry["GetAirCoordinator"]
 

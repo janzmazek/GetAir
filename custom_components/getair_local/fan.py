@@ -2,14 +2,18 @@
 from __future__ import annotations
 
 import time
+from datetime import datetime, timezone
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components.fan import FanEntity, FanEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import GetAirConfigEntry
+from .const import ATTR_DURATION, ATTR_MODE, SERVICE_SET_TIMED_MODE
 from .entity import GetAirEntity
 from .flake import (
     DEFAULT_TIMED_MINUTES,
@@ -30,6 +34,16 @@ MAX_SPEED = 4.0  # app range 0..4
 async def async_setup_entry(hass: HomeAssistant, entry: GetAirConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator = entry.runtime_data
     async_add_entities(GetAirFan(coordinator, "ventilation", addr) for addr in coordinator.client.zone_addrs)
+
+    platform = entity_platform.async_get_current_platform()
+    platform.async_register_entity_service(
+        SERVICE_SET_TIMED_MODE,
+        {
+            vol.Required(ATTR_MODE): vol.In(TIMED_MODES),
+            vol.Optional(ATTR_DURATION): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440)),
+        },
+        "async_set_timed_mode",
+    )
 
 
 class GetAirFan(GetAirEntity, FanEntity):
@@ -61,6 +75,16 @@ class GetAirFan(GetAirEntity, FanEntity):
         # manual mode with speed 0 is "off" in the official app; every other mode is running
         return speed > 0 if (mode & 0xF0) == 0 else True
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        mode = self._zone(P_MODE)
+        if mode is None or (mode & 0xF0) == 0:
+            return None
+        deadline = self._zone(P_DEADLINE_ID)
+        if not deadline:
+            return None
+        return {"timed_mode_until": datetime.fromtimestamp(deadline, tz=timezone.utc).isoformat()}
+
     async def _write(self, values: dict[int, Any]) -> None:
         try:
             await self.coordinator.client.async_set(self._zone_addr, values)
@@ -80,6 +104,16 @@ class GetAirFan(GetAirEntity, FanEntity):
             # timed modes run until a deadline (unix time); EXPERIMENTAL
             values[P_DEADLINE_ID] = int(time.time()) + DEFAULT_TIMED_MINUTES[preset_mode] * 60
         await self._write(values)
+
+    async def async_set_timed_mode(self, mode: str, duration: int | None = None) -> None:
+        """Like async_set_preset_mode, but with an explicit duration in minutes."""
+        minutes = DEFAULT_TIMED_MINUTES[mode] if duration is None else duration
+        await self._write(
+            {
+                P_MODE: option_to_mode(mode, self._zone(P_MODE, 0)),
+                P_DEADLINE_ID: int(time.time()) + minutes * 60,
+            }
+        )
 
     async def async_turn_on(self, percentage: int | None = None, preset_mode: str | None = None, **kwargs: Any) -> None:
         if preset_mode is not None:
