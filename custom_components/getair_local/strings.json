@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "getAir ventilation (local)",
+        "description": "Enter the IP address of your getAir unit. Give it a fixed IP in your router.",
+        "data": {
+          "host": "IP address",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the unit. Check the IP address and that the unit is on the same network."
+    },
+    "abort": {
+      "already_configured": "This unit is already configured."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Ventilation",
+        "state_attributes": {
+          "preset_mode": {
+            "name": "Mode",
+            "state": {
+              "normal_ventilation": "Normal ventilation",
+              "inverse_ventilation": "Inverse ventilation",
+              "heat_recovery": "Heat recovery",
+              "night": "Night mode",
+              "boost": "Boost",
+              "inverse_boost": "Inverse boost",
+              "boost_heat_recovery": "Boost with heat recovery",
+              "auto": "Auto"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "pressure": {
+        "name": "Pressure"
+      },
+      "run_hours": {
+        "name": "Run time"
+      },
+      "filter_hours": {
+        "name": "Hours since filter change"
+      }
+    }
+  }
+}

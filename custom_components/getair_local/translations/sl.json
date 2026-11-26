@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "getAir prezračevanje (lokalno)",
+        "description": "Vnesite IP naslov enote getAir. V usmerjevalniku ji dodelite fiksen IP.",
+        "data": {
+          "host": "IP naslov",
+          "port": "Vrata"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Povezava z enoto ni uspela. Preverite IP naslov in da je enota v istem omrežju."
+    },
+    "abort": {
+      "already_configured": "Ta enota je že nastavljena."
+    }
+  },
+  "entity": {
+    "fan": {
+      "ventilation": {
+        "name": "Prezračevanje",
+        "state_attributes": {
+          "preset_mode": {
+            "name": "Način",
+            "state": {
+              "normal_ventilation": "Običajno prezračevanje",
+              "inverse_ventilation": "Obratno prezračevanje",
+              "heat_recovery": "Rekuperacija",
+              "night": "Nočni način",
+              "boost": "Intenzivno",
+              "inverse_boost": "Intenzivno obratno",
+              "boost_heat_recovery": "Intenzivno z rekuperacijo",
+              "auto": "Samodejno"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "humidity": {
+        "name": "Vlažnost"
+      },
+      "pressure": {
+        "name": "Tlak"
+      },
+      "run_hours": {
+        "name": "Čas delovanja"
+      },
+      "filter_hours": {
+        "name": "Ur od zamenjave filtra"
+      }
+    }
+  }
+}
