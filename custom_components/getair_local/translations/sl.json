@@ -87,24 +87,6 @@
           "description": "Koliko minut naj način traja, preden se enota vrne v ročni način. Privzeto enako kot v aplikaciji (noč: 480 min, intenzivno: 30 min)."
         }
       }
-    },
-    "set_schedule": {
-      "name": "Nastavi urnik",
-      "description": "Določi (ali zamenja) enega od 10 shranjenih tedenskih urnikov enote - istih, med katerimi izbirate v selektorju Urnik.",
-      "fields": {
-        "slot": {
-          "name": "Mesto",
-          "description": "Katero od 10 shranjenih mest urnika zapisati (1-10). To prepiše obstoječ urnik na tem mestu."
-        },
-        "name": {
-          "name": "Ime",
-          "description": "Ime, prikazano za ta urnik v uradni aplikaciji in v selektorju Urnik."
-        },
-        "entries": {
-          "name": "Vnosi",
-          "description": "Seznam objektov {day, time, action, speed, direction}. day: mon/tue/wed/thu/fri/sat/sun. action: ventilate ali automatic. speed: stopnja ventilatorja 0-4 (ventilate) ali nivo samodejnega načina (privzeto v aplikaciji 0.5). direction (samo za ventilate): normal/inverse/heat_recovery."
-        }
-      }
     }
   },
   "selector": {

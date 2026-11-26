@@ -1,57 +1,25 @@
-"""Select platform: pick which saved weekly schedule governs a zone, and define them."""
+"""Select platform: pick which saved weekly schedule governs a zone (or turn it off).
+
+Schedules themselves are created/edited in the official app, which already has a proper
+weekly editor for them; this only lets you switch between the ones you've already built there.
+"""
 from __future__ import annotations
 
-import voluptuous as vol
 from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import GetAirConfigEntry
-from .const import ATTR_ENTRIES, ATTR_NAME, ATTR_SLOT, SERVICE_SET_SCHEDULE
 from .entity import GetAirEntity
-from .flake import (
-    NUM_SCHEDULE_SLOTS,
-    P_SCHEDULE_DATA_BASE,
-    P_SCHEDULE_NAME_BASE,
-    P_TIME_PROFILE,
-    SCHEDULE_ACTION_AUTOMATIC,
-    SCHEDULE_ACTION_VENTILATE,
-    SCHEDULE_DAYS,
-    SCHEDULE_DIRECTIONS,
-    FlakeError,
-    ScheduleEntry,
-    encode_schedule,
-)
+from .flake import NUM_SCHEDULE_SLOTS, P_SCHEDULE_NAME_BASE, P_TIME_PROFILE, FlakeError
 
 OFF_OPTION = "off"
-
-SCHEDULE_ENTRY_SCHEMA = vol.Schema(
-    {
-        vol.Required("day"): vol.In(SCHEDULE_DAYS),
-        vol.Required("time"): cv.time,
-        vol.Required("action"): vol.In([SCHEDULE_ACTION_VENTILATE, SCHEDULE_ACTION_AUTOMATIC]),
-        vol.Required("speed"): vol.All(vol.Coerce(float), vol.Range(min=0, max=4)),
-        vol.Optional("direction", default="normal"): vol.In(list(SCHEDULE_DIRECTIONS)),
-    }
-)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: GetAirConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     coordinator = entry.runtime_data
     async_add_entities(GetAirScheduleSelect(coordinator, addr) for addr in coordinator.client.zone_addrs)
-
-    platform = entity_platform.async_get_current_platform()
-    platform.async_register_entity_service(
-        SERVICE_SET_SCHEDULE,
-        {
-            vol.Required(ATTR_SLOT): vol.All(vol.Coerce(int), vol.Range(min=1, max=NUM_SCHEDULE_SLOTS)),
-            vol.Required(ATTR_NAME): cv.string,
-            vol.Required(ATTR_ENTRIES): [SCHEDULE_ENTRY_SCHEMA],
-        },
-        "async_set_schedule",
-    )
 
 
 class GetAirScheduleSelect(GetAirEntity, SelectEntity):
@@ -92,27 +60,5 @@ class GetAirScheduleSelect(GetAirEntity, SelectEntity):
             slot = matches[0]
         try:
             await self.coordinator.client.async_set(self._zone_addr, {P_TIME_PROFILE: slot})
-        except FlakeError as err:
-            raise HomeAssistantError(str(err)) from err
-
-    async def async_set_schedule(self, slot: int, name: str, entries: list[dict]) -> None:
-        """Define (or replace) one of the saved weekly schedules."""
-        schedule_entries = [
-            ScheduleEntry(
-                day=SCHEDULE_DAYS.index(e["day"]),
-                hour=e["time"].hour,
-                minute=e["time"].minute,
-                action=e["action"],
-                direction=e["direction"],
-                level=e["speed"],
-            )
-            for e in entries
-        ]
-        raw = encode_schedule(schedule_entries)
-        try:
-            await self.coordinator.client.async_set(
-                self.coordinator.client.system_addr,
-                {P_SCHEDULE_NAME_BASE + slot - 1: name, P_SCHEDULE_DATA_BASE + slot - 1: raw},
-            )
         except FlakeError as err:
             raise HomeAssistantError(str(err)) from err
