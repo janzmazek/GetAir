@@ -441,8 +441,14 @@ class FlakeClient:
         self._notify(self._listeners)
 
 
-async def async_discover(timeout: float = 2.5, port: int = DEFAULT_PORT) -> list[str]:
-    """Broadcast the same empty UDP packet the app uses and collect responders."""
+async def async_discover(timeout: float = 3.0, port: int = DEFAULT_PORT) -> list[str]:
+    """Broadcast the same empty UDP packet the app uses and collect responders.
+
+    Confirmed against the official app's ContinuousRouterScanner (decompiled): bind locally
+    on the same port, send an empty datagram to the broadcast address, and treat the source
+    IP of any reply as a unit. The app resends every ~2s until it finds one; we do the same
+    (bounded by `timeout`) since a single broadcast can easily be dropped.
+    """
     found: list[str] = []
 
     class _Proto(asyncio.DatagramProtocol):
@@ -461,8 +467,14 @@ async def async_discover(timeout: float = 2.5, port: int = DEFAULT_PORT) -> list
         sock.close()
         return found
     try:
-        transport.sendto(b"", ("255.255.255.255", port))
-        await asyncio.sleep(timeout)
+        loop = asyncio.get_running_loop()
+        end = loop.time() + timeout
+        next_send = 0.0
+        while loop.time() < end and not found:
+            if loop.time() >= next_send:
+                transport.sendto(b"", ("255.255.255.255", port))
+                next_send = loop.time() + 1.0
+            await asyncio.sleep(0.1)
     finally:
         transport.close()
     return found
