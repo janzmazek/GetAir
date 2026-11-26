@@ -94,10 +94,11 @@ class GetAirFan(GetAirEntity, FanEntity):
 
     async def async_set_percentage(self, percentage: int) -> None:
         mode = self._zone(P_MODE, 0)
-        values: dict[int, Any] = {P_SPEED: round(percentage / 100 * MAX_SPEED, 1)}
         if (mode & 0xF0) != 0:  # like the app's slider: leave auto/timed modes, go manual
-            values[P_MODE] = manual_mode(mode)
-        await self._write(values)
+            # the device rejects (result -11) a single SET_PROPS that changes mode and speed
+            # together when coming out of auto/timed mode, so this has to be two writes
+            await self._write({P_MODE: manual_mode(mode)})
+        await self._write({P_SPEED: round(percentage / 100 * MAX_SPEED, 1)})
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         values: dict[int, Any] = {P_MODE: option_to_mode(preset_mode, self._zone(P_MODE, 0))}
