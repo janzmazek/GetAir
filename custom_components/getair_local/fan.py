@@ -28,7 +28,8 @@ from .flake import (
     option_to_mode,
 )
 
-MAX_SPEED = 4.0  # app range 0..4
+MAX_SPEED = 4.0  # app range 0..4, in steps of 0.1 (wire value is round(speed * 10))
+SPEED_COUNT = 40  # 4.0 / 0.1
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: GetAirConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -53,7 +54,7 @@ class GetAirFan(GetAirEntity, FanEntity):
         | FanEntityFeature.TURN_ON
         | FanEntityFeature.TURN_OFF
     )
-    _attr_speed_count = 4
+    _attr_speed_count = SPEED_COUNT
     _attr_preset_modes = MODE_OPTIONS
     _attr_name = None
 
@@ -93,7 +94,7 @@ class GetAirFan(GetAirEntity, FanEntity):
 
     async def async_set_percentage(self, percentage: int) -> None:
         mode = self._zone(P_MODE, 0)
-        values: dict[int, Any] = {P_SPEED: float(percentage / 100 * MAX_SPEED)}
+        values: dict[int, Any] = {P_SPEED: round(percentage / 100 * MAX_SPEED, 1)}
         if (mode & 0xF0) != 0:  # like the app's slider: leave auto/timed modes, go manual
             values[P_MODE] = manual_mode(mode)
         await self._write(values)
