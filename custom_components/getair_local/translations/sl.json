@@ -17,6 +17,19 @@
       "already_configured": "Ta enota je že nastavljena."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "Privzeto trajanje (v minutah), ki se uporabi, ko se časovno omejen način aktivira brez izrecno podanega trajanja (npr. z izbiro predloge na ventilatorju, ne prek servisa set_timed_mode).",
+        "data": {
+          "night": "Nočni način",
+          "boost": "Intenzivno",
+          "inverse_boost": "Intenzivno obratno",
+          "boost_heat_recovery": "Intenzivno z rekuperacijo"
+        }
+      }
+    }
+  },
   "entity": {
     "fan": {
       "ventilation": {
@@ -34,9 +47,6 @@
               "boost_heat_recovery": "Intenzivno z rekuperacijo",
               "auto": "Samodejno"
             }
-          },
-          "timed_mode_until": {
-            "name": "Časovni način do"
           }
         }
       }
@@ -70,6 +80,9 @@
       },
       "filter_hours": {
         "name": "Ur od zamenjave filtra"
+      },
+      "timed_mode_until": {
+        "name": "Časovni način do"
       }
     }
   },
@@ -84,7 +97,7 @@
         },
         "duration": {
           "name": "Trajanje",
-          "description": "Koliko minut naj način traja, preden se enota vrne v ročni način. Privzeto enako kot v aplikaciji (noč: 480 min, intenzivno: 30 min)."
+          "description": "Koliko minut naj način traja, preden se enota vrne v ročni način. Privzeto se uporabi nastavitev iz Nastavitve > Naprave in storitve > getAir > Konfiguriraj (dokler ni spremenjena, je enaka kot v aplikaciji: noč 480 min, intenzivno 30 min)."
         }
       }
     }

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
 from typing import Any
 
 import voluptuous as vol
@@ -76,16 +75,6 @@ class GetAirFan(GetAirEntity, FanEntity):
         # manual mode with speed 0 is "off" in the official app; every other mode is running
         return speed > 0 if (mode & 0xF0) == 0 else True
 
-    @property
-    def extra_state_attributes(self) -> dict[str, Any] | None:
-        mode = self._zone(P_MODE)
-        if mode is None or (mode & 0xF0) == 0:
-            return None
-        deadline = self._zone(P_DEADLINE_ID)
-        if not deadline:
-            return None
-        return {"timed_mode_until": datetime.fromtimestamp(deadline, tz=timezone.utc).isoformat()}
-
     async def _write(self, values: dict[int, Any]) -> None:
         try:
             await self.coordinator.client.async_set(self._zone_addr, values)
@@ -100,16 +89,20 @@ class GetAirFan(GetAirEntity, FanEntity):
             await self._write({P_MODE: manual_mode(mode)})
         await self._write({P_SPEED: round(percentage / 100 * MAX_SPEED, 1)})
 
+    def _default_minutes(self, mode: str) -> int:
+        """User-configured default duration (Settings > Devices & services > Configure), falling back to the app's own default."""
+        return self.coordinator.config_entry.options.get(mode, DEFAULT_TIMED_MINUTES[mode])
+
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         values: dict[int, Any] = {P_MODE: option_to_mode(preset_mode, self._zone(P_MODE, 0))}
         if preset_mode in TIMED_MODES:
             # timed modes run until a deadline (unix time); EXPERIMENTAL
-            values[P_DEADLINE_ID] = int(time.time()) + DEFAULT_TIMED_MINUTES[preset_mode] * 60
+            values[P_DEADLINE_ID] = int(time.time()) + self._default_minutes(preset_mode) * 60
         await self._write(values)
 
     async def async_set_timed_mode(self, mode: str, duration: int | None = None) -> None:
         """Like async_set_preset_mode, but with an explicit duration in minutes."""
-        minutes = DEFAULT_TIMED_MINUTES[mode] if duration is None else duration
+        minutes = self._default_minutes(mode) if duration is None else duration
         await self._write(
             {
                 P_MODE: option_to_mode(mode, self._zone(P_MODE, 0)),

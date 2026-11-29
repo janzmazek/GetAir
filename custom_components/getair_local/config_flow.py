@@ -6,15 +6,19 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_HOST, CONF_PORT
 
 from .const import DOMAIN
-from .flake import DEFAULT_PORT, FlakeClient, FlakeError, async_discover
+from .flake import DEFAULT_PORT, DEFAULT_TIMED_MINUTES, TIMED_MODES, FlakeClient, FlakeError, async_discover
 
 
 class GetAirConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        return GetAirOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -42,3 +46,18 @@ class GetAirConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+
+class GetAirOptionsFlow(OptionsFlow):
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        schema = vol.Schema(
+            {
+                vol.Required(mode, default=self.config_entry.options.get(mode, DEFAULT_TIMED_MINUTES[mode])): vol.All(
+                    vol.Coerce(int), vol.Range(min=1, max=1440)
+                )
+                for mode in TIMED_MODES
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -19,8 +20,10 @@ from .entity import GetAirEntity
 from .flake import (
     P_AQI,
     P_AQI_ACCURACY,
+    P_DEADLINE_ID,
     P_FILTER_HOURS,
     P_HUMIDITY,
+    P_MODE,
     P_PRESSURE,
     P_RUN_HOURS,
     P_TEMPERATURE,
@@ -36,6 +39,13 @@ class GetAirSensorDescription(SensorEntityDescription):
 def _zone_filter_hours(client: FlakeClient, addr: int | None) -> int | None:
     run, at_change = client.zone(addr, P_RUN_HOURS), client.zone(addr, P_FILTER_HOURS)
     return None if run is None or at_change is None else max(0, run - at_change)
+
+
+def _zone_timed_mode_until(client: FlakeClient, addr: int | None) -> datetime | None:
+    mode, deadline = client.zone(addr, P_MODE), client.zone(addr, P_DEADLINE_ID)
+    if mode is None or (mode & 0xF0) == 0 or not deadline:
+        return None
+    return datetime.fromtimestamp(deadline, tz=timezone.utc)
 
 
 SYSTEM_SENSORS = (
@@ -74,6 +84,10 @@ ZONE_SENSORS = (
         key="filter_hours", device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.HOURS, state_class=SensorStateClass.MEASUREMENT,
         value_fn=_zone_filter_hours,
+    ),
+    GetAirSensorDescription(
+        key="timed_mode_until", device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=_zone_timed_mode_until,
     ),
 )
 

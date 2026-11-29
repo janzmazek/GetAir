@@ -17,6 +17,19 @@
       "already_configured": "This unit is already configured."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "description": "Default duration (minutes) used when a timed mode is activated without an explicit duration, e.g. by picking the preset from the fan's dropdown instead of calling the set_timed_mode service.",
+        "data": {
+          "night": "Night mode",
+          "boost": "Boost",
+          "inverse_boost": "Inverse boost",
+          "boost_heat_recovery": "Boost with heat recovery"
+        }
+      }
+    }
+  },
   "entity": {
     "fan": {
       "ventilation": {
@@ -34,9 +47,6 @@
               "boost_heat_recovery": "Boost with heat recovery",
               "auto": "Auto"
             }
-          },
-          "timed_mode_until": {
-            "name": "Timed mode until"
           }
         }
       }
@@ -70,6 +80,9 @@
       },
       "filter_hours": {
         "name": "Hours since filter change"
+      },
+      "timed_mode_until": {
+        "name": "Timed mode until"
       }
     }
   },
@@ -84,7 +97,7 @@
         },
         "duration": {
           "name": "Duration",
-          "description": "How many minutes the mode should run before the unit falls back to manual mode. Defaults to the same duration the app uses (night: 480 min, boost: 30 min)."
+          "description": "How many minutes the mode should run before the unit falls back to manual mode. Defaults to the per-mode default set under Settings > Devices & services > getAir > Configure (initially the same as the app: night 480 min, boost 30 min)."
         }
       }
     }
