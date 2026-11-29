@@ -491,7 +491,7 @@ MODE_OPTIONS = [
     "auto",  # 0x30 | direction
 ]
 TIMED_MODES = {"night": 0x10, "boost": 0x20, "inverse_boost": 0x21, "boost_heat_recovery": 0x22}
-DEFAULT_TIMED_MINUTES = {"night": 480, "boost": 30, "inverse_boost": 30, "boost_heat_recovery": 30}
+DEFAULT_TIMED_MINUTES = {"night": 60, "boost": 60, "inverse_boost": 60, "boost_heat_recovery": 60}  # app default: 1h for all
 
 
 def mode_to_option(mode: int) -> str | None:

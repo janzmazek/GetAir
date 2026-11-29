@@ -97,7 +97,7 @@
         },
         "duration": {
           "name": "Trajanje",
-          "description": "Koliko minut naj način traja, preden se enota vrne v ročni način. Privzeto se uporabi nastavitev iz Nastavitve > Naprave in storitve > getAir > Konfiguriraj (dokler ni spremenjena, je enaka kot v aplikaciji: noč 480 min, intenzivno 30 min)."
+          "description": "Koliko minut naj način traja, preden se enota vrne v ročni način. Privzeto se uporabi nastavitev iz Nastavitve > Naprave in storitve > getAir > Konfiguriraj (dokler ni spremenjena, je enaka kot v aplikaciji: 1 ura)."
         }
       }
     }

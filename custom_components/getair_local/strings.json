@@ -97,7 +97,7 @@
         },
         "duration": {
           "name": "Duration",
-          "description": "How many minutes the mode should run before the unit falls back to manual mode. Defaults to the per-mode default set under Settings > Devices & services > getAir > Configure (initially the same as the app: night 480 min, boost 30 min)."
+          "description": "How many minutes the mode should run before the unit falls back to manual mode. Defaults to the per-mode default set under Settings > Devices & services > getAir > Configure (initially the same as the app: 1 hour)."
         }
       }
     }

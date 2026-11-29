@@ -8,7 +8,7 @@ over TLS on TCP port 9987 (reverse-engineered from the official app). No authent
 - Fan (per zone): speed 0-100% (4 steps)
 - Fan with speed percentage and preset modes (Normal, Inverse, Heat Recovery, Night, Boost, Inverse Boost, Boost with Heat Recovery, Auto); off = manual mode at speed 0
 - `getair_local.set_timed_mode` service: activate Night/Boost (and variants) for an explicit duration (minutes) instead of the default
-- Per-mode default durations (used by the fan's preset dropdown and by `set_timed_mode` when no duration is given) are configurable under Settings → Devices & services → getAir → *Configure* (initially the same as the app: night 480 min, boost 30 min)
+- Per-mode default durations (used by the fan's preset dropdown and by `set_timed_mode` when no duration is given) are configurable under Settings → Devices & services → getAir → *Configure* (initially the same as the app: 1 hour)
 - Schedule selector per zone: pick one of the up to 10 weekly schedules saved on the unit (or turn scheduling off), same as the app's schedule picker. Schedules themselves are created/edited in the official app, which already has a proper weekly editor for them.
 - Automatic device discovery (UDP broadcast) to pre-fill the IP when adding the integration
 - Push updates (no polling), automatic reconnection
